@@ -50,5 +50,8 @@ Se inscreve pra mais dicas de celular da Softfone, em Ribeirão Preto.
 
 #whatsapp #natal #dicadecelular
 
+Tags (campo "Tags" em Mais opções; 20 tags):
+agendar mensagem whatsapp, como agendar mensagem no whatsapp, programar mensagem whatsapp, mensagem programada whatsapp, whatsapp agendar mensagem, feliz natal whatsapp, mensagem de natal whatsapp, feliz natal meia noite, mensagem de natal, natal 2026, função nova whatsapp, novidade whatsapp, atualização whatsapp, dicas de whatsapp, truques whatsapp, dica de celular, whatsapp android, whatsapp iphone, softfone, ribeirão preto
+
 ## Capa
 O 1º quadro já funciona como capa: Euler + "4 PASSOS E SEU FELIZ NATAL SAI SOZINHO À 00:00".
