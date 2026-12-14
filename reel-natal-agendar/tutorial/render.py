@@ -442,7 +442,7 @@ def step_tag(frame, t, n, label, t0, t1):
     ov = Image.new("RGBA", frame.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
     f1, f2 = OUT_B(28), OUT_B(28)
-    s1, s2 = f"PASSO {n}/5", label
+    s1, s2 = (f"PASSO {n}/4" if isinstance(n, int) else n), label
     w1, w2 = f1.getlength(s1), f2.getlength(s2)
     x, y = 70, 520
     rr(d, (x, y, x + w1 + w2 + 74, y + 56), 28, fill=(12, 12, 12, int(225 * a)), outline=(*LARANJA, int(255 * a)), width=3)
@@ -640,7 +640,7 @@ def render(t):
     step_tag(frame, t, 2, "SEGURE O BOTÃO ENVIAR", 11.55, 15.25)
     step_tag(frame, t, 3, "ESCOLHA DIA E HORÁRIO", 15.25, 18.8)
     step_tag(frame, t, 4, "TOQUE EM ENVIAR", 18.8, 22.2)
-    step_tag(frame, t, 5, "CONFIRA EM MOSTRAR", 22.2, 25.9)
+    step_tag(frame, t, "BÔNUS", "CONFIRA EM MOSTRAR", 22.2, 25.9)
     logo_pill(frame, t, 33.3) if t >= 33.3 else None
     return frame.convert("RGB")
 

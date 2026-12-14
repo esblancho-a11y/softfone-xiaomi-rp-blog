@@ -1,12 +1,14 @@
-# Reel tutorial animado: agendar o Feliz Natal no WhatsApp
+# Reel: agendar o Feliz Natal no WhatsApp
 
-Vídeo: `reel_agendar_natal_tutorial.mp4` (36,4 s, 1080x1920, narração com voz de IA "Roberta").
-Para gerar de novo: `python3 render.py` (gera o vídeo sem som) e depois junte com `narracao.mp3` (ver comando de mixagem no histórico).
+Arquivos:
+- `reel_final_com_euler.mp4`: versão para postar (32,6 s, 1080x1920). Abertura com o Euler + tutorial animado.
+- `reel_agendar_natal_tutorial.mp4`: só o tutorial animado (36,4 s).
+- `render.py` gera o tutorial; `intro.py <video_do_euler.mp4>` gera a abertura. Ganchos e estratégia em `GANCHOS.md`.
 
-## Legenda
+## Legenda (para copiar)
 
-Como agendar mensagem no WhatsApp: deixa o Feliz Natal pronto hoje e ele chega sozinho à meia-noite.
-Escreve, segura o botão de enviar, escolhe 25/12 às 00:00 e confirma. Pra conferir, toca em "Mostrar".
+4 passos e o seu Feliz Natal chega à meia-noite, mesmo você dormindo.
+O WhatsApp agora agenda mensagem: escreve, segura o botão de enviar, escolhe 25/12 às 00:00 e confirma.
 Vale pra grupo e dá pra agendar até 14 dias antes.
 Não apareceu? A liberação é aos poucos, atualiza o app.
 Salva e manda pro grupo da família 🎄
@@ -14,4 +16,4 @@ Salva e manda pro grupo da família 🎄
 #ribeiraopreto #whatsapp #natal #dicadecelular #softfone
 
 ## Capa
-Frame do relógio "23:59" ao lado do celular, com "FELIZ NATAL À MEIA-NOITE" no terço de cima.
+O 1º quadro já funciona como capa: Euler + "4 PASSOS E SEU FELIZ NATAL SAI SOZINHO À 00:00".
