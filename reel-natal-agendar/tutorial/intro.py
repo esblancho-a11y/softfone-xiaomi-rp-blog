@@ -10,13 +10,16 @@ from render import (W, H, FPS, BIG, OUT_B, F, LARANJA, rr, back_out, ramp, TOP_S
 
 SRC = sys.argv[1]
 # trechos mantidos (início, fim no vídeo original) e o zoom de cada um (de, até)
-SEGS = [(0.18, 0.80, 1.00, 1.04), (1.90, 5.02, 1.12, 1.20), (7.28, 9.36, 1.24, 1.32)]
-# palavras com o tempo em que começam no vídeo original
-WORDS = [(0.28, "Olha"), (2.00, "a"), (2.16, "nova"), (2.22, "ferramenta"), (2.78, "que"), (2.98, "eu"),
-         (3.08, "gosto"), (3.24, "de"), (3.36, "usar."), (4.34, "WhatsApp,"), (4.70, "né?"), (7.38, "Fez"), (7.62, "uma"), (7.76, "nova"),
-         (7.94, "ferramenta."), (8.86, "Olha"), (8.98, "lá.")]
-HL = {"FERRAMENTA", "OLHA", "LÁ", "WHATSAPP"}
-GROUPS = [[0], [1, 2, 3], [4, 5, 6, 7, 8], [9, 10], [11, 12, 13, 14], [15, 16]]
+SEGS = [(0.36, 4.10, 1.00, 1.06), (4.10, 7.06, 1.14, 1.20), (7.76, 8.60, 1.22, 1.30)]
+# palavras com o tempo em que começam no vídeo original (transcrição do vidIQ)
+WORDS = [(0.46, "Você"), (1.28, "viu"), (1.56, "a"), (1.76, "nova"), (1.98, "ferramenta"), (2.34, "que"),
+         (2.50, "o"), (2.52, "WhatsApp"), (2.74, "disponibilizou?"), (4.14, "Agora"), (4.42, "Feliz"),
+         (4.84, "Natal"), (5.18, "e"), (5.36, "Feliz"), (5.58, "Ano"), (5.72, "Novo"), (6.04, "mas"),
+         (6.16, "não"), (6.26, "vou"), (6.40, "esquecer"), (6.74, "mais."), (7.84, "Olha"), (8.04, "aí"),
+         (8.16, "pra"), (8.24, "você"), (8.34, "ver.")]
+HL = {"FERRAMENTA", "WHATSAPP", "NATAL", "NOVO", "ESQUECER", "OLHA"}
+GROUPS = [[0, 1], [2, 3, 4], [5, 6, 7], [8], [9], [10, 11], [12, 13, 14, 15], [16, 17, 18], [19, 20],
+          [21, 22], [23, 24, 25]]
 
 def src_to_out(ts):
     acc = 0
@@ -44,7 +47,7 @@ def frames(a, b):
             break
         yield Image.frombytes("RGB", (W, H), buf)
 
-def zoom(img, s, fy=0.12, fx=0.5):
+def zoom(img, s, fy=0.0, fx=0.5):
     if s <= 1.001:
         return img
     w, h = int(W / s), int(H / s)
@@ -66,6 +69,10 @@ def hook(frame, t):
     d.text((94, 251), s, font=f, fill=(15, 15, 15), anchor="lm")
     y = 300
     k = 0
+    fade = 1 - ramp(t, 2.4, 2.75)
+    if fade <= 0:
+        frame.alpha_composite(ov)
+        return
     for line in HOOK_LINES:
         x = 70
         for wd in line:
@@ -73,7 +80,7 @@ def hook(frame, t):
             p = back_out(min(1, (t + 0.35 - 0.05 * k) / 0.35))
             dy = (1 - p) * 18
             col = LARANJA if wd in HOOK_HL else (255, 255, 255)
-            text_stroke(d, (x, y + dy), wd, HOOK, col)
+            text_stroke(d, (x, y + dy - (1 - fade) * 30), wd, HOOK, col, int(255 * fade))
             x += HOOK.getlength(wd + " ")
             k += 1
         y += 112
@@ -134,7 +141,7 @@ def build(out_times=None):
         for j, img in enumerate(frames(a, b)):
             t = i / FPS
             k = min(1, j / FPS / seg_len)
-            fr = zoom(img, z0 + (z1 - z0) * k, fx=(1.0 if a > 7 else 0.5)).convert("RGBA")
+            fr = zoom(img, z0 + (z1 - z0) * k, fx=0.5).convert("RGBA")
             shade = TOP_SHADE.copy()
             shade.putalpha(TOP_SHADE.getchannel("A").point(lambda v: int(v * 0.8)))
             fr.alpha_composite(shade)
@@ -160,7 +167,7 @@ def build(out_times=None):
 
 if __name__ == "__main__":
     if len(sys.argv) > 2:
-        ts = [0, 0.3, 0.6, 1.2, 2.0, 2.6, 3.2, 3.9, 4.25]
+        ts = [0, 0.5, 1.5, 2.6, 3.8, 4.4, 5.4, 6.3, 7.0, 7.4]
         th = build(ts)
         img = Image.new("RGB", (360 * len(th), 640))
         for k, im in enumerate(th):

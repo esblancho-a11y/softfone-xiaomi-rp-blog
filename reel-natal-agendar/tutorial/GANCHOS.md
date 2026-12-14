@@ -15,7 +15,7 @@ A nota serve para **descartar gancho fraco**, não para prever viral. Quem decid
 ## O que foi feito para prender
 
 1. **Gancho na tela no quadro 0:** quem rola o feed lê antes de ouvir.
-2. **Sem pausa:** sua abertura caiu de 9,6 s para 4,3 s (cortes secos nas pausas).
+2. **Sem pausa:** no take novo só saem o silêncio do começo e uma pausa longa; a fala fica inteira (abertura de 7,5 s).
 3. **Zoom a cada corte + flash curto:** muda o quadro a cada 1–2 s, sem parecer parado.
 4. **Legenda palavra por palavra:** muita gente assiste sem som.
 5. **Loop aberto:** o gancho promete "sai sozinho à 00:00" e a recompensa (celular vibrando à meia-noite) só aparece no fim.
