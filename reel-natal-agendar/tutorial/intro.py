@@ -10,13 +10,13 @@ from render import (W, H, FPS, BIG, OUT_B, F, LARANJA, rr, back_out, ramp, TOP_S
 
 SRC = sys.argv[1]
 # trechos mantidos (início, fim no vídeo original) e o zoom de cada um (de, até)
-SEGS = [(0.20, 0.70, 1.00, 1.04), (1.92, 3.80, 1.14, 1.20), (7.30, 9.24, 1.08, 1.30)]
+SEGS = [(0.18, 0.80, 1.00, 1.04), (1.90, 5.02, 1.12, 1.20), (7.28, 9.36, 1.24, 1.32)]
 # palavras com o tempo em que começam no vídeo original
 WORDS = [(0.28, "Olha"), (2.00, "a"), (2.16, "nova"), (2.22, "ferramenta"), (2.78, "que"), (2.98, "eu"),
-         (3.08, "gosto"), (3.24, "de"), (3.36, "usar."), (7.38, "Fez"), (7.62, "uma"), (7.76, "nova"),
+         (3.08, "gosto"), (3.24, "de"), (3.36, "usar."), (4.34, "WhatsApp,"), (4.70, "né?"), (7.38, "Fez"), (7.62, "uma"), (7.76, "nova"),
          (7.94, "ferramenta."), (8.86, "Olha"), (8.98, "lá.")]
-HL = {"FERRAMENTA", "OLHA", "LÁ"}
-GROUPS = [[0], [1, 2, 3], [4, 5, 6, 7, 8], [9, 10, 11, 12], [13, 14]]
+HL = {"FERRAMENTA", "OLHA", "LÁ", "WHATSAPP"}
+GROUPS = [[0], [1, 2, 3], [4, 5, 6, 7, 8], [9, 10], [11, 12, 13, 14], [15, 16]]
 
 def src_to_out(ts):
     acc = 0
@@ -44,11 +44,11 @@ def frames(a, b):
             break
         yield Image.frombytes("RGB", (W, H), buf)
 
-def zoom(img, s, fy=0.12):
+def zoom(img, s, fy=0.12, fx=0.5):
     if s <= 1.001:
         return img
     w, h = int(W / s), int(H / s)
-    x = (W - w) // 2
+    x = int((W - w) * fx)
     y = int((H - h) * fy)
     return img.crop((x, y, x + w, y + h)).resize((W, H), Image.LANCZOS)
 
@@ -126,12 +126,15 @@ def build(out_times=None):
                                "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
                                "-crf", "18", "-pix_fmt", "yuv420p", "intro_mudo.mp4"], stdin=subprocess.PIPE)
     i = 0
+    global COUNTS
+    COUNTS = []
     for a, b, z0, z1 in SEGS:
+        n0 = i
         seg_len = b - a
         for j, img in enumerate(frames(a, b)):
             t = i / FPS
             k = min(1, j / FPS / seg_len)
-            fr = zoom(img, z0 + (z1 - z0) * k).convert("RGBA")
+            fr = zoom(img, z0 + (z1 - z0) * k, fx=(1.0 if a > 7 else 0.5)).convert("RGBA")
             shade = TOP_SHADE.copy()
             shade.putalpha(TOP_SHADE.getchannel("A").point(lambda v: int(v * 0.8)))
             fr.alpha_composite(shade)
@@ -150,6 +153,7 @@ def build(out_times=None):
             elif any(abs(t - x) < 0.5 / FPS for x in out_times):
                 sheet.append(rgb.resize((360, 640)))
             i += 1
+        COUNTS.append(i - n0)
     if ff:
         ff.stdin.close(); ff.wait()
     return sheet
@@ -168,10 +172,11 @@ if __name__ == "__main__":
     parts = []
     flt = []
     for k, (a, b, *_) in enumerate(SEGS):
-        flt.append(f"[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st={b - a - 0.03}:d=0.03[s{k}]")
+        flt.append(f"[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.04,afade=t=out:st={b - a - 0.06}:d=0.06,apad=whole_dur={COUNTS[k] / FPS:.4f},atrim=0:{COUNTS[k] / FPS:.4f}[s{k}]")
         parts.append(f"[s{k}]")
     flt.append("".join(parts) + f"concat=n={len(SEGS)}:v=0:a=1,aresample=44100,aformat=channel_layouts=stereo,"
-               "loudnorm=I=-14:TP=-1.5[a]")
+               "highpass=f=90,afftdn=nf=-28,equalizer=f=3000:t=q:w=1.2:g=3,"
+               "acompressor=threshold=-22dB:ratio=3:attack=5:release=90:makeup=2,loudnorm=I=-13:TP=-1.2:LRA=7[a]")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", SRC, "-filter_complex", ";".join(flt),
                     "-map", "[a]", "intro_audio.wav"], check=True)
     print("ok", DUR)

@@ -1,7 +1,7 @@
 # Reel: agendar o Feliz Natal no WhatsApp
 
 Arquivos:
-- `reel_final_com_euler.mp4`: versão para postar (32,6 s, 1080x1920). Abertura com o Euler + tutorial animado.
+- `reel_final_com_euler.mp4`: versão para postar (34,1 s, 1080x1920). Abertura com o Euler + tutorial animado.
 - `reel_agendar_natal_tutorial.mp4`: só o tutorial animado (36,4 s).
 - `render.py` gera o tutorial; `intro.py <video_do_euler.mp4>` gera a abertura. Ganchos e estratégia em `GANCHOS.md`.
 
